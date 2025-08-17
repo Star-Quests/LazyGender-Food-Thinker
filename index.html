@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LazyGender Food Thinker</title>
+    <style>
+        :root {
+            --primary: #FF9F1C;
+            --secondary: #2EC4B6;
+            --dark: #0A1014;
+            --dark-gray: #1B2329;
+            --medium-gray: #353F4C;
+            --light-gray: #7A8C99;
+            --white: #FFFFFF;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .date-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: var(--dark-gray);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+        
+        .nav-btn {
+            background-color: var(--medium-gray);
+            color: var(--white);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            background-color: var(--primary);
+        }
+        
+        .current-date {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background-color: var(--secondary);
+            color: var(--dark);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .meals-container {
+            background-color: var(--dark-gray);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .meal-card {
+            background-color: var(--medium-gray);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .meal-card:last-child {
+            margin-bottom: 0;
+        }
+        
+        .meal-time {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .meal-time span {
+            margin-left: 8px;
+        }
+        
+        .meal-name {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .meal-description {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--dark-gray);
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--light-gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .settings-section {
+            margin-bottom: 20px;
+        }
+        
+        .settings-title {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .exclude-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: var(--medium-gray);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .exclude-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .exclude-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .exclude-item input {
+            margin-right: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--light-gray);
+        }
+        
+        input[type="text"], 
+        textarea, 
+        select {
+            width: 100%;
+            padding: 8px;
+            background-color: var(--medium-gray);
+            border: 1px solid var(--light-gray);
+            border-radius: 5px;
+            color: var(--white);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .save-btn {
+            background-color: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .cancel-btn {
+            background-color: var(--medium-gray);
+            color: var(--white);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .date-navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+        
+        /* Shuffle animation */
+        @keyframes shuffle {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+        
+        .shuffle-animation {
+            animation: shuffle 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LazyGender Food Thinker</h1>
+            <p>Stop thinking about food - let me do it for you!</p>
+        </header>
+        
+        <div class="date-navigation">
+            <button class="nav-btn" id="prev-day">← Previous</button>
+            <div class="current-date" id="current-date">Today</div>
+            <button class="nav-btn" id="next-day">Next →</button>
+        </div>
+        
+        <div class="action-btns">
+            <button class="action-btn" id="shuffle-btn">🔀 Shuffle Meals</button>
+            <button class="action-btn" id="settings-btn">⚙️ Food Preferences</button>
+        </div>
+        
+        <div class="meals-container">
+            <div class="meal-card" id="breakfast-card">
+                <div class="meal-time">
+                    <span>☀️</span>
+                    <span>Breakfast</span>
+                </div>
+                <div class="meal-name" id="breakfast-meal">Loading...</div>
+                <div class="meal-description" id="breakfast-desc"></div>
+            </div>
+            
+            <div class="meal-card" id="lunch-card">
+                <div class="meal-time">
+                    <span>🌤️</span>
+                    <span>Lunch</span>
+                </div>
+                <div class="meal-name" id="lunch-meal">Loading...</div>
+                <div class="meal-description" id="lunch-desc"></div>
+            </div>
+            
+            <div class="meal-card" id="dinner-card">
+                <div class="meal-time">
+                    <span>🌙</span>
+                    <span>Dinner</span>
+                </div>
+                <div class="meal-name" id="dinner-meal">Loading...</div>
+                <div class="meal-description" id="dinner-desc"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Food Preferences</h2>
+                <button class="close-btn" id="close-settings">&times;</button>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title">Foods I Don't Eat</h3>
+                <div class="exclude-list" id="exclude-list">
+                    <!-- Food items will be added here -->
+                </div>
+                <button class="action-btn" id="add-food-btn">➕ Add New Food</button>
+            </div>
+            
+            <div class="btn-group">
+                <button class="cancel-btn" id="cancel-settings">Cancel</button>
+                <button class="save-btn" id="save-settings">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Food Modal -->
+    <div class="modal" id="add-food-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Food</h2>
+                <button class="close-btn" id="close-add-food">&times;</button>
+            </div>
+            
+            <div class="settings-section">
+                <div class="form-group">
+                    <label for="new-food-name">Food Name</label>
+                    <input type="text" id="new-food-name" placeholder="e.g. Jollof Rice">
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-food-desc">Description</label>
+                    <textarea id="new-food-desc" rows="3" placeholder="e.g. Popular West African one-pot tomato rice dish"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-food-type">Meal Type</label>
+                    <select id="new-food-type">
+                        <option value="breakfast">Breakfast</option>
+                        <option value="lunch">Lunch</option>
+                        <option value="dinner">Dinner</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="cancel-btn" id="cancel-add-food">Cancel</button>
+                <button class="save-btn" id="save-new-food">Add Food</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Nigerian meal database
+        let meals = [
+            // Breakfast
+            { name: "Akara & Pap", description: "Fried bean cakes with millet or corn pudding", type: "breakfast" },
+            { name: "Moi Moi & Bread", description: "Steamed bean pudding with sliced bread", type: "breakfast" },
+            { name: "Yam & Egg Sauce", description: "Boiled yam with scrambled tomato and egg sauce", type: "breakfast" },
+            { name: "Plantain & Beans", description: "Fried plantain with stewed beans", type: "breakfast" },
+            { name: "Ogi & Akara", description: "Corn pudding with fried bean cakes", type: "breakfast" },
+            { name: "Tea & Bread", description: "Hot tea with buttered bread", type: "breakfast" },
+            { name: "Custard & Moi Moi", description: "Corn custard with steamed bean pudding", type: "breakfast" },
+            
+            // Lunch
+            { name: "Jollof Rice", description: "Popular West African one-pot tomato rice dish", type: "lunch" },
+            { name: "Fried Rice", description: "Stir-fried rice with vegetables and protein", type: "lunch" },
+            { name: "Amala & Ewedu", description: "Yam flour dough with jute leaf soup", type: "lunch" },
+            { name: "Pounded Yam & Egusi", description: "Smooth yam dough with melon seed soup", type: "lunch" },
+            { name: "Ofada Rice & Stew", description: "Local rice with spicy pepper sauce", type: "lunch" },
+            { name: "Eba & Okra Soup", description: "Cassava dough with okra soup", type: "lunch" },
+            { name: "Fufu & Oha Soup", description: "Cassava dough with ora soup", type: "lunch" },
+            
+            // Dinner
+            { name: "Pepper Soup", description: "Spicy broth with fish or meat", type: "dinner" },
+            { name: "Suya", description: "Spicy grilled skewered meat", type: "dinner" },
+            { name: "Beans & Plantain", description: "Stewed beans with fried plantain", type: "dinner" },
+            { name: "Efo Riro", description: "Vegetable stew with assorted meat", type: "dinner" },
+            { name: "Banga Soup & Starch", description: "Palm nut soup with starch", type: "dinner" },
+            { name: "Afang Soup", description: "Vegetable soup with assorted meat and fish", type: "dinner" },
+            { name: "White Rice & Stew", description: "Plain rice with tomato stew", type: "dinner" }
+        ];
+
+        // Current date management
+        let currentDate = new Date();
+        let selectedDate = new Date(currentDate);
+        
+        // User preferences
+        let userPreferences = {
+            excluded: []
+        };
+        
+        // Load preferences from localStorage
+        function loadPreferences() {
+            const savedPrefs = localStorage.getItem('lazygenderFoodPrefs');
+            if (savedPrefs) {
+                userPreferences = JSON.parse(savedPrefs);
+            }
+            
+            const savedMeals = localStorage.getItem('lazygenderFoodMeals');
+            if (savedMeals) {
+                meals = JSON.parse(savedMeals);
+            }
+        }
+        
+        // Save preferences to localStorage
+        function savePreferences() {
+            localStorage.setItem('lazygenderFoodPrefs', JSON.stringify(userPreferences));
+            localStorage.setItem('lazygenderFoodMeals', JSON.stringify(meals));
+        }
+        
+        // DOM elements
+        const currentDateElement = document.getElementById('current-date');
+        const prevDayBtn = document.getElementById('prev-day');
+        const nextDayBtn = document.getElementById('next-day');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const closeSettingsBtn = document.getElementById('close-settings');
+        const cancelSettingsBtn = document.getElementById('cancel-settings');
+        const saveSettingsBtn = document.getElementById('save-settings');
+        const excludeList = document.getElementById('exclude-list');
+        const addFoodBtn = document.getElementById('add-food-btn');
+        
+        // Add food modal elements
+        const addFoodModal = document.getElementById('add-food-modal');
+        const closeAddFoodBtn = document.getElementById('close-add-food');
+        const cancelAddFoodBtn = document.getElementById('cancel-add-food');
+        const saveNewFoodBtn = document.getElementById('save-new-food');
+        const newFoodName = document.getElementById('new-food-name');
+        const newFoodDesc = document.getElementById('new-food-desc');
+        const newFoodType = document.getElementById('new-food-type');
+        
+        // Meal elements
+        const breakfastMeal = document.getElementById('breakfast-meal');
+        const breakfastDesc = document.getElementById('breakfast-desc');
+        const lunchMeal = document.getElementById('lunch-meal');
+        const lunchDesc = document.getElementById('lunch-desc');
+        const dinnerMeal = document.getElementById('dinner-meal');
+        const dinnerDesc = document.getElementById('dinner-desc');
+        
+        // Meal cards for animation
+        const breakfastCard = document.getElementById('breakfast-card');
+        const lunchCard = document.getElementById('lunch-card');
+        const dinnerCard = document.getElementById('dinner-card');
+        
+        // Initialize the app
+        function init() {
+            loadPreferences();
+            updateDateDisplay();
+            generateTodaysMeals();
+            setupEventListeners();
+            populateExcludeList();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            prevDayBtn.addEventListener('click', () => {
+                selectedDate.setDate(selectedDate.getDate() - 1);
+                updateDateDisplay();
+                generateTodaysMeals();
+            });
+            
+            nextDayBtn.addEventListener('click', () => {
+                selectedDate.setDate(selectedDate.getDate() + 1);
+                updateDateDisplay();
+                generateTodaysMeals();
+            });
+            
+            shuffleBtn.addEventListener('click', shuffleMeals);
+            
+            settingsBtn.addEventListener('click', () => {
+                settingsModal.style.display = 'flex';
+            });
+            
+            closeSettingsBtn.addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+            });
+            
+            cancelSettingsBtn.addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+            });
+            
+            saveSettingsBtn.addEventListener('click', saveUserPreferences);
+            
+            addFoodBtn.addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+                addFoodModal.style.display = 'flex';
+                newFoodName.value = '';
+                newFoodDesc.value = '';
+                newFoodType.value = 'breakfast';
+            });
+            
+            closeAddFoodBtn.addEventListener('click', () => {
+                addFoodModal.style.display = 'none';
+            });
+            
+            cancelAddFoodBtn.addEventListener('click', () => {
+                addFoodModal.style.display = 'none';
+            });
+            
+            saveNewFoodBtn.addEventListener('click', addNewFood);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === settingsModal) {
+                    settingsModal.style.display = 'none';
+                }
+                if (e.target === addFoodModal) {
+                    addFoodModal.style.display = 'none';
+                }
+            });
+        }
+        
+        // Update the displayed date
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = selectedDate.toLocaleDateString(undefined, options);
+            
+            if (isToday(selectedDate)) {
+                currentDateElement.textContent = `Today, ${dateString.split(', ')[1]}`;
+            } else if (isYesterday(selectedDate)) {
+                currentDateElement.textContent = `Yesterday, ${dateString.split(', ')[1]}`;
+            } else if (isTomorrow(selectedDate)) {
+                currentDateElement.textContent = `Tomorrow, ${dateString.split(', ')[1]}`;
+            } else {
+                currentDateElement.textContent = dateString;
+            }
+        }
+        
+        // Check if a date is today
+        function isToday(date) {
+            const today = new Date();
+            return date.getDate() === today.getDate() && 
+                   date.getMonth() === today.getMonth() && 
+                   date.getFullYear() === today.getFullYear();
+        }
+        
+        // Check if a date is yesterday
+        function isYesterday(date) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            return date.getDate() === yesterday.getDate() && 
+                   date.getMonth() === yesterday.getMonth() && 
+                   date.getFullYear() === yesterday.getFullYear();
+        }
+        
+        // Check if a date is tomorrow
+        function isTomorrow(date) {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            return date.getDate() === tomorrow.getDate() && 
+                   date.getMonth() === tomorrow.getMonth() && 
+                   date.getFullYear() === tomorrow.getFullYear();
+        }
+        
+        // Generate today's meals
+        function generateTodaysMeals() {
+            // Get available meals for each type
+            const breakfastOptions = meals.filter(meal => 
+                meal.type === 'breakfast' && !userPreferences.excluded.includes(meal.name));
+            
+            const lunchOptions = meals.filter(meal => 
+                meal.type === 'lunch' && !userPreferences.excluded.includes(meal.name));
+            
+            const dinnerOptions = meals.filter(meal => 
+                meal.type === 'dinner' && !userPreferences.excluded.includes(meal.name));
+            
+            // Select random meals
+            const breakfast = breakfastOptions.length > 0 ? 
+                breakfastOptions[Math.floor(Math.random() * breakfastOptions.length)] : 
+                { name: "No options available", description: "Add more foods in preferences" };
+            
+            const lunch = lunchOptions.length > 0 ? 
+                lunchOptions[Math.floor(Math.random() * lunchOptions.length)] : 
+                { name: "No options available", description: "Add more foods in preferences" };
+            
+            const dinner = dinnerOptions.length > 0 ? 
+                dinnerOptions[Math.floor(Math.random() * dinnerOptions.length)] : 
+                { name: "No options available", description: "Add more foods in preferences" };
+            
+            // Update display
+            updateMealDisplay('breakfast', breakfast);
+            updateMealDisplay('lunch', lunch);
+            updateMealDisplay('dinner', dinner);
+        }
+        
+        // Shuffle meals
+        function shuffleMeals() {
+            // Add animation
+            breakfastCard.classList.add('shuffle-animation');
+            lunchCard.classList.add('shuffle-animation');
+            dinnerCard.classList.add('shuffle-animation');
+            
+            // Remove animation after it completes
+            setTimeout(() => {
+                breakfastCard.classList.remove('shuffle-animation');
+                lunchCard.classList.remove('shuffle-animation');
+                dinnerCard.classList.remove('shuffle-animation');
+            }, 300);
+            
+            generateTodaysMeals();
+        }
+        
+        // Update meal display
+        function updateMealDisplay(mealType, meal) {
+            const nameElement = document.getElementById(`${mealType}-meal`);
+            const descElement = document.getElementById(`${mealType}-desc`);
+            
+            nameElement.textContent = meal.name;
+            descElement.textContent = meal.description;
+        }
+        
+        // Populate exclude list in settings
+        function populateExcludeList() {
+            // Clear existing list
+            excludeList.innerHTML = '';
+            
+            // Add all food items
+            meals.forEach(meal => {
+                const item = document.createElement('div');
+                item.className = 'exclude-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `exclude-${meal.name.toLowerCase().replace(/ /g, '-')}`;
+                checkbox.checked = userPreferences.excluded.includes(meal.name);
+                checkbox.dataset.mealName = meal.name;
+                
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = `${meal.name} (${meal.type})`;
+                
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                excludeList.appendChild(item);
+            });
+        }
+        
+        // Save user preferences
+        function saveUserPreferences() {
+            // Clear existing preferences
+            userPreferences.excluded = [];
+            
+            // Get all checked checkboxes
+            const checkboxes = excludeList.querySelectorAll('input[type="checkbox"]:checked');
+            
+            // Add checked items to excluded list
+            checkboxes.forEach(checkbox => {
+                userPreferences.excluded.push(checkbox.dataset.mealName);
+            });
+            
+            savePreferences();
+            settingsModal.style.display = 'none';
+            
+            // Regenerate meals with new preferences
+            generateTodaysMeals();
+        }
+        
+        // Add new food to the database
+        function addNewFood() {
+            const name = newFoodName.value.trim();
+            const description = newFoodDesc.value.trim();
+            const type = newFoodType.value;
+            
+            if (!name) {
+                alert('Please enter a food name');
+                return;
+            }
+            
+            // Check if food already exists
+            if (meals.some(meal => meal.name.toLowerCase() === name.toLowerCase())) {
+                alert('This food already exists in the database');
+                return;
+            }
+            
+            // Add new food
+            const newFood = {
+                name,
+                description: description || 'No description provided',
+                type
+            };
+            
+            meals.push(newFood);
+            savePreferences();
+            
+            // Close modal and refresh
+            addFoodModal.style.display = 'none';
+            settingsModal.style.display = 'flex';
+            populateExcludeList();
+            
+            // Show success message
+            alert(`${name} has been added to your food options!`);
+        }
+        
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
